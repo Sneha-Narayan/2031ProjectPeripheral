@@ -1,10 +1,10 @@
 -- DualTimer.vhd (VHDL)
--- two independent 16 bit timers for SCOMP
+--two independent 16 bit timers for SCOMP
 -- 1 ms resolution
 -- both timers have one shot and loop modes
--- can also clear, pause and resume
--- keeps track of elapsed time
--- Sneha Narayan, Sanjushree Bastia, Shan Momin, Muge Zhang, and Zeyu Chen
+--can also clear, pause and resume
+--  keeps track of elapsed time
+--   Sneha Narayan, Sanjushree Bastia, Shan Momin, Muge Zhang, and Zeyu Chen
 -- ECE L05
 -- 11/16/2026
 
@@ -57,7 +57,7 @@ architecture Behavior of DualTimer is
    constant ONE_SHOT : std_logic := '0';
    constant LOOP_MODE : std_logic := '1';
 
-   --  clock divider:
+   -- clock divider:
    --  we use 10000 clock cycles for each ms tick
    constant CLOCK_DIVIDER : integer := 10000;
    --   counts up to the divider value then starts over
@@ -72,7 +72,7 @@ architecture Behavior of DualTimer is
    signal A_mode : std_logic := ONE_SHOT;
    signal A_state : std_logic_vector(1 downto 0) := CLEAR;
 
-   -- timer b registers:
+   --timer b registers:
    signal B_duration : unsigned(15 downto 0) := (others => '0');
    signal B_remaining : unsigned(15 downto 0) := (others => '0');
    --  both timers start in one shot mode by default
@@ -109,7 +109,7 @@ begin
        end if;
    end process;
 
-   -- control both timers
+   --control both timers
    process(clk, resetn)
    begin
 
@@ -133,7 +133,7 @@ begin
            if io_write = '1' then
 
 
-               --  check which register scomp is writing to
+               -- Check which register scomp is writing to
                case io_addr is
 
 
@@ -157,7 +157,7 @@ begin
                        A_mode <= io_data(0);
 
 
-                   --control timer a
+                   --Control timer a
                    when "00001110011" =>
                        case io_data(1 downto 0) is
                             
@@ -175,7 +175,7 @@ begin
                                A_state <= CLEAR;
 
 
-                           --only pause if the timer is running
+                           --Only pause if the timer is running
                            when "01" =>
                                if A_state = RUNNING then
                                    A_state <= PAUSE;
@@ -208,7 +208,7 @@ begin
                            B_state <= RUNNING;
                        end if;
 
-                   -- set timer b mode
+                   -- Set timer b mode
                    when "00001110110" =>
                        B_mode <= io_data(0);
 
@@ -250,7 +250,7 @@ begin
                        null;
                end case;
            end if;
-           -- update the timers every ms
+           -- Update the timers every ms
            if ms_tick = '1' then
 
                --   count ms since reset
@@ -264,7 +264,7 @@ begin
                    --  timer a countdown
                    if A_state = RUNNING then
 
-                       --subtract 1 every ms while a is running
+                       --Subtract 1 every ms while a is running
                        if A_remaining > 1 then
                            A_remaining <= A_remaining - 1;
 
@@ -292,7 +292,7 @@ begin
                            if B_mode = LOOP_MODE and B_duration > 0 then
                                B_remaining <= B_duration;               -- reload if in loop mode
                            else
-                               -- b is done
+                               -- B is done
                                B_remaining <= (others => '0');
                                B_state <= DONE;
                            end if;
@@ -327,7 +327,7 @@ begin
                data_out(0) <= A_mode;
            -- timer a state
            when "00001110011" =>
-               --  state is stored in the lower two bits
+               --  State is stored in the lower two bits
                data_out(1 downto 0) <= A_state;
 
 
